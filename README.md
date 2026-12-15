@@ -15,7 +15,7 @@ En desarrollo.
 | Paso | Descripción                                   | Estado     |
 | ---- | --------------------------------------------- | ---------- |
 | 1    | Configuración del entorno y del repositorio   | Hecho      |
-| 2    | Planificación y estructura HTML               | Pendiente  |
+| 2    | Planificación y estructura HTML               | Hecho      |
 | 3    | Diseño CSS, responsive y migración a Tailwind | Pendiente  |
 | 4    | Lógica JavaScript y persistencia              | Pendiente  |
 | 5    | Despliegue, accesibilidad y extras            | Pendiente  |
