@@ -45,6 +45,9 @@ let tasks = loadTasks();
 /** @type {'all'|'pending'|'completed'} */
 let currentFilter = 'all';
 
+/** ID de la última tarea añadida, para animar solo esa. */
+let lastAddedId = null;
+
 /* ==========================================================================
    Referencias al DOM
    ========================================================================== */
@@ -57,6 +60,7 @@ const taskTemplate = document.getElementById('task-template');
 const emptyState = document.getElementById('empty-state');
 const filterButtons = document.querySelectorAll('.filter-btn');
 const clearCompletedBtn = document.getElementById('clear-completed-btn');
+const announcer = document.getElementById('announcer');
 
 const statTotal = document.getElementById('stat-total');
 const statPending = document.getElementById('stat-pending');
@@ -120,9 +124,17 @@ function createTask(title, priority) {
   };
 }
 
+/** Busca una tarea por su ID. */
+function findTask(id) {
+  return tasks.find((task) => task.id === id);
+}
+
 function addTask(title, priority) {
-  tasks = [createTask(title, priority), ...tasks];
+  const task = createTask(title, priority);
+  tasks = [task, ...tasks];
+  lastAddedId = task.id;
   update();
+  announce(`Tarea añadida: ${task.title}`);
 }
 
 function toggleTask(id) {
@@ -130,16 +142,24 @@ function toggleTask(id) {
     task.id === id ? { ...task, completed: !task.completed } : task
   );
   update();
+
+  const task = findTask(id);
+  announce(task.completed ? `Tarea completada: ${task.title}` : `Tarea marcada como pendiente: ${task.title}`);
 }
 
 function deleteTask(id) {
-  tasks = tasks.filter((task) => task.id !== id);
+  const task = findTask(id);
+  tasks = tasks.filter((item) => item.id !== id);
   update();
+  announce(`Tarea eliminada: ${task.title}`);
 }
 
 function clearCompleted() {
+  const removed = tasks.filter((task) => task.completed).length;
   tasks = tasks.filter((task) => !task.completed);
   update();
+  announce(removed === 1 ? 'Se ha eliminado 1 tarea completada' : `Se han eliminado ${removed} tareas completadas`);
+  titleInput.focus();
 }
 
 /** Devuelve las tareas que corresponden al filtro activo. */
@@ -174,6 +194,7 @@ function createTaskElement(task) {
   const checkbox = item.querySelector('.task-checkbox');
   const title = item.querySelector('.task-title');
   const priority = item.querySelector('.task-priority');
+  const priorityLabel = item.querySelector('.task-priority-label');
   const deleteBtn = item.querySelector('.task-delete');
   const checkboxId = `task-${task.id}`;
 
@@ -187,7 +208,13 @@ function createTaskElement(task) {
   title.textContent = task.title;
 
   priority.dataset.priority = task.priority;
-  priority.textContent = PRIORITY_LABELS[task.priority];
+  priorityLabel.textContent = PRIORITY_LABELS[task.priority];
+
+  // Animación de entrada solo para la tarea recién creada
+  // (motion-safe: no se anima si el usuario ha pedido reducir el movimiento)
+  if (task.id === lastAddedId) {
+    item.classList.add('motion-safe:animate-task-in');
+  }
 
   deleteBtn.setAttribute('aria-label', `Eliminar tarea: ${task.title}`);
 
@@ -200,6 +227,8 @@ function renderTasks() {
 
   emptyState.textContent = EMPTY_MESSAGES[currentFilter];
   emptyState.hidden = visibleTasks.length > 0;
+
+  lastAddedId = null;
 }
 
 function renderStats() {
@@ -232,6 +261,34 @@ function render() {
 function update() {
   saveTasks();
   render();
+}
+
+/**
+ * Anuncia un mensaje a los lectores de pantalla mediante la región
+ * aria-live del HTML. Se vacía antes para que se lea aunque el texto se repita.
+ * @param {string} message
+ */
+function announce(message) {
+  announcer.textContent = '';
+  requestAnimationFrame(() => {
+    announcer.textContent = message;
+  });
+}
+
+/**
+ * Después de eliminar una tarea, mueve el foco a la tarea que ocupa su
+ * lugar (o a la anterior). Si no queda ninguna, vuelve al formulario.
+ * Así quien usa el teclado no pierde su posición en la página.
+ * @param {number} index Posición que ocupaba la tarea eliminada.
+ */
+function focusAfterDelete(index) {
+  const items = taskList.querySelectorAll('.task-item');
+  const target = items[index] || items[index - 1];
+  if (target) {
+    target.querySelector('.task-checkbox').focus();
+  } else {
+    titleInput.focus();
+  }
 }
 
 /* ==========================================================================
@@ -269,8 +326,11 @@ taskList.addEventListener('change', (event) => {
 taskList.addEventListener('click', (event) => {
   const deleteBtn = event.target.closest('.task-delete');
   if (!deleteBtn) return;
-  const { id } = deleteBtn.closest('.task-item').dataset;
-  deleteTask(id);
+
+  const item = deleteBtn.closest('.task-item');
+  const index = [...taskList.children].indexOf(item);
+  deleteTask(item.dataset.id);
+  focusAfterDelete(index);
 });
 
 // Filtros
@@ -278,6 +338,9 @@ filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     currentFilter = button.dataset.filter;
     render();
+
+    const count = getFilteredTasks().length;
+    announce(`Mostrando ${count} ${count === 1 ? 'tarea' : 'tareas'}: ${button.textContent.trim().toLowerCase()}`);
   });
 });
 

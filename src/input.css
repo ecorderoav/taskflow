@@ -17,4 +17,18 @@
   --color-primary-soft: #eef2ff;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Animación de entrada de una tarea nueva (clase: animate-task-in) */
+  --animate-task-in: task-in 220ms ease-out;
+
+  @keyframes task-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
