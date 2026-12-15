@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskFlow: aplicación web para crear, completar, eliminar y filtrar tareas.">
+  <title>TaskFlow | Gestor de tareas</title>
+  <link rel="stylesheet" href="css/tailwind.css">
+</head>
+<body class="flex min-h-screen flex-col bg-slate-100 font-sans text-slate-900 antialiased">
+  <!-- Cabecera de la aplicación -->
+  <header class="mx-auto w-full max-w-6xl px-4 pt-8 pb-4">
+    <h1 class="text-3xl font-extrabold text-primary">TaskFlow</h1>
+    <p class="mt-1 text-slate-500">Organiza tus tareas, día a día.</p>
+  </header>
+
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 md:flex-row md:items-start md:gap-6">
+    <!-- Contenido principal: formulario y lista de tareas -->
+    <main id="contenido" class="flex min-w-0 flex-col gap-4 md:flex-1">
+
+      <!-- Formulario para añadir tareas -->
+      <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby="form-heading">
+        <h2 id="form-heading" class="text-lg font-bold">Nueva tarea</h2>
+
+        <form id="task-form" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div class="flex flex-col gap-1 sm:flex-1">
+            <label for="task-title" class="text-sm font-semibold">Título de la tarea</label>
+            <input
+              type="text"
+              id="task-title"
+              name="title"
+              placeholder="Ej.: Preparar la reunión del lunes"
+              maxlength="100"
+              autocomplete="off"
+              required
+              class="h-10.5 w-full rounded-md border border-slate-300 bg-white px-3 transition hover:border-slate-400 focus:border-primary focus:ring-3 focus:ring-primary/35 focus:outline-none"
+            >
+          </div>
+
+          <div class="flex flex-col gap-1 sm:w-36">
+            <label for="task-priority" class="text-sm font-semibold">Prioridad</label>
+            <select
+              id="task-priority"
+              name="priority"
+              class="h-10.5 w-full cursor-pointer rounded-md border border-slate-300 bg-white px-3 transition hover:border-slate-400 focus:border-primary focus:ring-3 focus:ring-primary/35 focus:outline-none"
+            >
+              <option value="low">Baja</option>
+              <option value="medium" selected>Media</option>
+              <option value="high">Alta</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            id="add-task-btn"
+            class="h-10.5 cursor-pointer rounded-md bg-primary px-4 font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Añadir tarea
+          </button>
+        </form>
+      </section>
+
+      <!-- Lista de tareas con filtros -->
+      <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby="list-heading">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="list-heading" class="text-lg font-bold">Mis tareas</h2>
+
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar tareas">
+            <button type="button" class="filter-btn cursor-pointer rounded-full border border-slate-300 bg-white px-3 py-1 text-sm transition-colors aria-[pressed=false]:hover:border-primary aria-[pressed=false]:hover:text-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" data-filter="all" aria-pressed="true">Todas</button>
+            <button type="button" class="filter-btn cursor-pointer rounded-full border border-slate-300 bg-white px-3 py-1 text-sm transition-colors aria-[pressed=false]:hover:border-primary aria-[pressed=false]:hover:text-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" data-filter="pending" aria-pressed="false">Pendientes</button>
+            <button type="button" class="filter-btn cursor-pointer rounded-full border border-slate-300 bg-white px-3 py-1 text-sm transition-colors aria-[pressed=false]:hover:border-primary aria-[pressed=false]:hover:text-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" data-filter="completed" aria-pressed="false">Completadas</button>
+          </div>
+        </div>
+
+        <ul id="task-list" class="mt-4 flex flex-col gap-2">
+          <!-- Las tareas se generan con JavaScript a partir de la plantilla #task-template -->
+        </ul>
+
+        <p id="empty-state" class="mt-4 rounded-md border border-dashed border-slate-300 px-4 py-6 text-center text-slate-500">No hay tareas todavía. ¡Añade la primera!</p>
+      </section>
+    </main>
+
+    <!-- Panel lateral de estadísticas -->
+    <aside class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:sticky md:top-4 md:w-68 md:shrink-0" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="text-lg font-bold">Estadísticas</h2>
+
+      <dl class="mt-4 flex gap-2 md:flex-col">
+        <div class="flex-1 rounded-md border border-slate-200 bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Total</dt>
+          <dd id="stat-total" class="text-2xl font-bold">0</dd>
+        </div>
+        <div class="flex-1 rounded-md border border-slate-200 bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Pendientes</dt>
+          <dd id="stat-pending" class="text-2xl font-bold">0</dd>
+        </div>
+        <div class="flex-1 rounded-md border border-slate-200 bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Completadas</dt>
+          <dd id="stat-completed" class="text-2xl font-bold">0</dd>
+        </div>
+      </dl>
+
+      <div class="mt-4 flex flex-col gap-1">
+        <label for="stat-progress" class="text-sm font-semibold">Progreso</label>
+        <progress
+          id="stat-progress"
+          max="100"
+          value="0"
+          class="h-2.5 w-full appearance-none overflow-hidden rounded-full bg-slate-200 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-slate-200 [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-all"
+        >0 %</progress>
+        <p id="stat-progress-text" class="text-sm text-slate-500">0 % completado</p>
+      </div>
+
+      <button
+        type="button"
+        id="clear-completed-btn"
+        class="mt-4 w-full cursor-pointer rounded-md border border-slate-300 bg-white px-4 py-2 font-semibold transition-colors hover:border-red-600 hover:bg-red-50 hover:text-red-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50"
+      >
+        Borrar completadas
+      </button>
+    </aside>
+  </div>
+
+  <!-- Pie de página -->
+  <footer class="mt-auto px-4 py-6 text-center text-sm text-slate-500">
+    <p>&copy; 2026 TaskFlow · Desarrollado por Erik Cordero</p>
+  </footer>
+
+  <!-- Plantilla de una tarea: JavaScript la clona para pintar cada tarea de la lista -->
+  <template id="task-template">
+    <li class="task-item group flex items-center gap-3 rounded-md border border-slate-200 bg-white p-3 transition-colors hover:border-slate-300 data-[completed=true]:bg-slate-50">
+      <input type="checkbox" class="task-checkbox size-5 shrink-0 cursor-pointer accent-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <label class="task-title min-w-0 flex-1 cursor-pointer wrap-anywhere group-data-[completed=true]:text-slate-500 group-data-[completed=true]:line-through"></label>
+      <span class="task-priority shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold data-[priority=high]:bg-red-100 data-[priority=high]:text-red-700 data-[priority=low]:bg-green-100 data-[priority=low]:text-green-700 data-[priority=medium]:bg-amber-100 data-[priority=medium]:text-amber-700"></span>
+      <button type="button" class="task-delete inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Eliminar tarea">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </li>
+  </template>
+</body>
+</html>

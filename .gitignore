@@ -4,3 +4,6 @@ node_modules/
 .env.*
 .DS_Store
 Thumbs.db
+
+# CSS generado por Tailwind (se crea con "npm run build")
+public/css/tailwind.css

@@ -1,0 +1,20 @@
+/*
+  Punto de entrada de Tailwind CSS (v4).
+  El comando "npm run build" lee este archivo, busca las clases que usamos
+  en public/ y genera public/css/tailwind.css solo con el CSS necesario.
+*/
+@import "tailwindcss";
+
+/*
+  Variables de diseño.
+  Cada variable de @theme crea utilidades de Tailwind (bg-primary,
+  text-primary, hover:bg-primary-hover...) y también queda disponible
+  como variable CSS normal: var(--color-primary).
+*/
+@theme {
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #eef2ff;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
