@@ -1,0 +1,16 @@
+{
+  "name": "taskflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación web de gestión de tareas con HTML, Tailwind CSS y JavaScript.",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/input.css -o ./public/css/tailwind.css --watch",
+    "build": "tailwindcss -i ./src/input.css -o ./public/css/tailwind.css --minify"
+  },
+  "author": "Erik Cordero",
+  "license": "MIT",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
