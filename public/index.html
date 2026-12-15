@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TaskFlow: aplicación web para crear, completar, eliminar y filtrar tareas.">
   <title>TaskFlow | Gestor de tareas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tailwind.css">
   <script src="js/app.js" defer></script>
 </head>
 <body class="flex min-h-screen flex-col bg-slate-100 font-sans text-slate-900 antialiased">
+  <!-- Enlace para saltar directamente al contenido con el teclado -->
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:font-semibold focus:text-white">Saltar al contenido principal</a>
+
+  <!-- Región invisible que lee en voz alta los cambios a los lectores de pantalla -->
+  <p id="announcer" class="sr-only" aria-live="polite"></p>
+
   <!-- Cabecera de la aplicación -->
   <header class="mx-auto w-full max-w-6xl px-4 pt-8 pb-4">
     <h1 class="text-3xl font-extrabold text-primary">TaskFlow</h1>
@@ -17,7 +24,7 @@
 
   <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 md:flex-row md:items-start md:gap-6">
     <!-- Contenido principal: formulario y lista de tareas -->
-    <main id="contenido" class="flex min-w-0 flex-col gap-4 md:flex-1">
+    <main id="contenido" tabindex="-1" class="flex min-w-0 flex-col gap-4 focus:outline-none md:flex-1">
 
       <!-- Formulario para añadir tareas -->
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby="form-heading">
@@ -131,7 +138,9 @@
     <li class="task-item group flex items-center gap-3 rounded-md border border-slate-200 bg-white p-3 transition-colors hover:border-slate-300 data-[completed=true]:bg-slate-50">
       <input type="checkbox" class="task-checkbox size-5 shrink-0 cursor-pointer accent-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary">
       <label class="task-title min-w-0 flex-1 cursor-pointer wrap-anywhere group-data-[completed=true]:text-slate-500 group-data-[completed=true]:line-through"></label>
-      <span class="task-priority shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold data-[priority=high]:bg-red-100 data-[priority=high]:text-red-700 data-[priority=low]:bg-green-100 data-[priority=low]:text-green-700 data-[priority=medium]:bg-amber-100 data-[priority=medium]:text-amber-700"></span>
+      <span class="task-priority shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold data-[priority=high]:bg-red-100 data-[priority=high]:text-red-700 data-[priority=low]:bg-green-100 data-[priority=low]:text-green-700 data-[priority=medium]:bg-amber-100 data-[priority=medium]:text-amber-700">
+        <span class="sr-only">Prioridad: </span><span class="task-priority-label"></span>
+      </span>
       <button type="button" class="task-delete inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Eliminar tarea">
         <span aria-hidden="true">✕</span>
       </button>
